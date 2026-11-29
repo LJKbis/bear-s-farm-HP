@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>ご注文・お見積り｜Bear’s Farm</title>
+    <link rel="stylesheet" href="commerce.css" />
+    <script type="module" src="shop.js"></script>
+  </head>
+  <body class="storefront">
+    <header class="shop-header">
+      <a class="store-logo" href="index.html"
+        ><img
+          src="assets/official-logo-v2.webp"
+          alt="Bear’s Farm"
+          width="1440"
+          height="960"
+      /></a>
+      <p class="store-tagline">新潟の畑から、旬の野菜を。</p>
+      <nav>
+        <a href="index.html">トップページ</a
+        ><a href="about.html">私たちについて</a><a href="#products">商品一覧</a
+        ><a href="mailto:contact@bearsfarm-niigata.com">お問い合わせ</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>旬の野菜</h1>
+        <p>ご家庭へ、お店へ。収穫状況に合わせてお届けします。</p>
+        <p class="notice">
+          この画面では注文希望を送信します。金額確定後、内容を確認してお支払い・ご承認いただくまで、購入は確定しません。
+        </p>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+      <form id="order-form">
+        <fieldset id="order-fields" disabled>
+          <div class="layout">
+            <section>
+              <p class="muted">
+                ご希望の数量を選んでください。価格・内容量・送料はお見積りでご案内します。
+              </p>
+              <div id="products" class="products"></div>
+            </section>
+            <section class="panel customer-form">
+              <h2>お届け先とご連絡先</h2>
+              <div class="radio">
+                <label
+                  ><input
+                    type="radio"
+                    name="channel"
+                    value="retail"
+                    checked
+                  />一般のお客様</label
+                ><label
+                  ><input
+                    type="radio"
+                    name="channel"
+                    value="wholesale"
+                  />お店・法人のお客様</label
+                >
+              </div>
+              <div class="form-grid">
+                <label class="full" id="company-label" hidden
+                  >店舗名・会社名<input
+                    name="company"
+                    maxlength="200"
+                    autocomplete="organization" /></label
+                ><label
+                  >お名前<input
+                    name="name"
+                    required
+                    maxlength="100"
+                    autocomplete="name" /></label
+                ><label
+                  >電話番号<input
+                    name="phone"
+                    required
+                    minlength="8"
+                    maxlength="30"
+                    autocomplete="tel"
+                    type="tel" /></label
+                ><label class="full"
+                  >メールアドレス<input
+                    name="email"
+                    type="email"
+                    required
+                    maxlength="254"
+                    autocomplete="email" /></label
+                ><label
+                  >郵便番号<input
+                    name="postal"
+                    required
+                    pattern="[0-9]{3}-?[0-9]{4}"
+                    autocomplete="postal-code"
+                    placeholder="950-0000" /></label
+                ><label class="full"
+                  >住所・建物名<input
+                    name="address"
+                    required
+                    minlength="5"
+                    maxlength="500"
+                    autocomplete="street-address" /></label
+                ><label class="full" id="payment-label" hidden
+                  >お支払方法のご希望<select name="paymentPreference">
+                    <option value="card">クレジットカード</option>
+                    <option value="invoice">
+                      月締め請求・銀行振込（取引条件の確認後）
+                    </option>
+                  </select></label
+                ><label class="full"
+                  >ご希望の納品日・規格・備考<textarea
+                    name="note"
+                    maxlength="2000"
+                    placeholder="ご希望の納品日やハーブの種類などをご記入ください。カード情報は入力しないでください。"
+                  ></textarea>
+                </label>
+              </div>
+              <p class="muted">
+                入力情報は、今回のお問い合わせ・見積り・受発注・配送のために使用します。価格・送料・お支払条件は見積りでご確認いただけます。
+              </p>
+              <button id="submit" type="submit">注文希望を送信する</button>
+            </section>
+          </div>
+        </fieldset>
+      </form>
+      <section class="panel receipt" id="receipt" hidden>
+        <h2>注文希望を受け付けました</h2>
+        <p>
+          まだ購入は確定していません。農園が内容を確認してお見積りを作成します。
+        </p>
+        <p>
+          下の注文確認ページを保存してください。お見積りの確認・お支払いに使用します。第三者には共有しないでください。
+        </p>
+        <a id="order-link" class="button">注文確認ページへ</a>
+        <p id="order-number"></p>
+      </section>
+    </main>
+    <footer class="foot">© Bear’s Farm · NIIGATA NISHI-KU</footer>
+  </body>
+</html>
