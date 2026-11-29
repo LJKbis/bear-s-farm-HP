@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>受発注管理｜Bear’s Farm</title>
+    <link rel="stylesheet" href="commerce.css" />
+    <script type="module" src="orders-admin.js"></script>
+  </head>
+  <body>
+    <header class="shop-header">
+      <a class="wordmark" href="index.html">Bear’s Farm</a
+      ><nav><a href="products-admin.html">商品・出荷設定</a><span>受発注管理</span></nav>
+    </header>
+    <main>
+      <h1>畑から、お届けまで。</h1>
+      <p id="message" role="status" aria-live="polite"></p>
+      <form id="login" class="panel receipt">
+        <label
+          >管理者パスワード<input
+            id="password"
+            type="password"
+            required
+            autocomplete="current-password" /></label
+        ><button>ログイン</button>
+      </form>
+      <div id="admin" hidden>
+        <div class="actions">
+          <button id="reload" class="secondary">最新の情報に更新</button
+          ><button id="logout" class="secondary">ログアウト</button>
+        </div>
+        <h2>受注一覧</h2>
+        <p class="muted">
+          表示は新しいものから200件です。注文希望を確認し、価格・送料・納品条件を設定してください。お客様には受付時の注文確認ページで見積りをご確認いただきます。通知メールは自動送信されません。
+        </p>
+        <div id="orders"></div>
+        <section class="panel">
+          <h2>月締め請求</h2>
+          <p>
+            出荷・納品済みで、お客様が掛け払いを承認した注文を集計します。締め後の追加注文は別の請求月で処理してください。
+          </p>
+          <form id="close-month" class="form-grid">
+            <label
+              >取引先コード<input
+                name="customerRef"
+                required
+                pattern="[a-zA-Z0-9_-]+" /></label
+            ><label>請求月<input name="month" type="month" required /></label
+            ><button>この取引先の月締めを確定</button>
+          </form>
+          <div id="invoices"></div>
+        </section>
+      </div>
+      <dialog id="quote-dialog">
+        <form id="quote-form">
+          <h2>見積り・取引条件</h2>
+          <input name="id" type="hidden" />
+          <div id="quote-items"></div>
+          <div class="form-grid">
+            <label
+              >送料（税込円）<input
+                name="shipping"
+                type="number"
+                min="0"
+                max="10000000"
+                step="1"
+                required /></label
+            ><label
+              >承認する支払方法<select name="paymentMethod">
+                <option value="card">カード決済</option>
+                <option value="invoice">月締め請求・銀行振込</option>
+              </select></label
+            ><label
+              >取引先コード（掛け払い時）<input
+                name="customerRef"
+                maxlength="80"
+                pattern="[a-zA-Z0-9_-]+" /></label
+            ><label
+              >請求月（掛け払い時）<input
+                name="invoiceMonth"
+                type="month" /></label
+            ><label class="full"
+              >納品予定・キャンセル条件・支払期限など<textarea
+                name="terms"
+                required
+                maxlength="2000"
+                placeholder="確定した内容量・納品予定・キャンセル条件をご記入ください。掛け払いでは締め日・支払期限・振込先・振込手数料の負担も明記してください。"
+              ></textarea>
+            </label>
+          </div>
+          <p>
+            税込単価・数量・送料からサーバー側で合計を計算します。過去の想定価格は使用しません。
+          </p>
+          <div class="actions">
+            <button>見積りを保存する</button
+            ><button type="button" id="close-dialog" class="secondary">
+              閉じる
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  </body>
+</html>
