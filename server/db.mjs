@@ -1,3 +1,4 @@
+import { seedProducts } from "./products.mjs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 let instance;
@@ -88,4 +89,5 @@ export async function migrate(db) {
     .split(";")
     .filter((s) => s.trim()))
     await db.query(sql);
+  await seedProducts(db);
 }

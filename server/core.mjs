@@ -5,12 +5,9 @@ import {
   randomUUID,
 } from "node:crypto";
 import { catalog } from "./catalog.mjs";
-export class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
+import { HttpError } from "./errors.mjs";
+export { HttpError } from "./errors.mjs";
+import { listProducts } from "./products.mjs";
 export const hash = (s) => createHash("sha256").update(s).digest("hex");
 export const equal = (a, b) =>
   typeof a === "string" &&
@@ -33,7 +30,7 @@ const fields = (o, keys) => {
   )
     fail(400, "入力項目が不正です。");
 };
-export function validateRequest(body) {
+export function validateRequest(body, products = catalog) {
   fields(body, [
     "channel",
     "customer",
@@ -70,15 +67,18 @@ export function validateRequest(body) {
   if (
     !Array.isArray(body.items) ||
     !body.items.length ||
-    body.items.length > catalog.length
+    body.items.length > products.length
   )
     fail(400, "商品を選択してください。");
   const ids = new Set();
   const items = body.items.map((i) => {
     fields(i, ["id", "quantity"]);
-    const p = catalog.find((p) => p.id === i.id);
+    const p = products.find((p) => p.id === i.id);
     if (
       !p ||
+      p.available === false ||
+      (body.channel === "wholesale" &&
+        i.quantity < (p.wholesaleMinimum ?? 1)) ||
       ids.has(i.id) ||
       !Number.isInteger(i.quantity) ||
       i.quantity < 1 ||
@@ -86,7 +86,15 @@ export function validateRequest(body) {
     )
       fail(400, "商品数量が不正です。");
     ids.add(i.id);
-    return { id: p.id, name: p.name, quantity: i.quantity };
+    return {
+      id: p.id,
+      name: p.name,
+      quantity: i.quantity,
+      unit: p.unit ?? "",
+      suggestedPrice:
+        (body.channel === "wholesale" ? p.wholesalePrice : p.retailPrice) ??
+        null,
+    };
   });
   if (!string(body.note ?? "", 0, 2000))
     fail(400, "備考は2000文字以内にしてください。");
@@ -174,7 +182,7 @@ export function createService({ db, pay, config }) {
     id: o.id,
     channel: o.channel,
     status: o.status,
-    items: JSON.parse(o.items_json),
+    items: JSON.parse(o.items_json).map(({ suggestedPrice, ...item }) => item),
     quote: o.quote_json ? JSON.parse(o.quote_json) : null,
     amount: o.amount,
     tracking: o.tracking,
@@ -210,8 +218,20 @@ export function createService({ db, pay, config }) {
     async submit(body) {
       if (!config.enabled)
         fail(503, "オンライン受付は準備中です。お問い合わせをご利用ください。");
-      const b = validateRequest(body);
-      const requestHash = hash(JSON.stringify(b));
+      const requestHash = hash(JSON.stringify(body));
+      if (typeof body?.requestKey === "string") {
+        const existing = (
+          await db.query("SELECT * FROM orders WHERE request_key=$1", [
+            body.requestKey,
+          ])
+        ).rows[0];
+        if (existing) {
+          if (existing.request_hash !== requestHash)
+            fail(409, "送信済みの受付内容と異なります。");
+          return view(existing);
+        }
+      }
+      const b = validateRequest(body, await listProducts(db));
       const id = randomUUID(),
         time = now();
       await db.query(
@@ -253,6 +273,7 @@ export function createService({ db, pay, config }) {
         )
       ).rows.map((o) => ({
         ...view(o),
+        items: JSON.parse(o.items_json),
         customer: JSON.parse(o.customer_json),
         note: o.note,
         flowId: o.flow_id,

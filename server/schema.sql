@@ -14,3 +14,7 @@ CREATE TABLE IF NOT EXISTS invoices (
  UNIQUE(customer_ref, month)
 );
 CREATE TABLE IF NOT EXISTS invoice_orders (order_id TEXT PRIMARY KEY, invoice_id TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS products (
+ id TEXT PRIMARY KEY, data_json TEXT NOT NULL, revision INTEGER NOT NULL,
+ updated_at TEXT NOT NULL
+);

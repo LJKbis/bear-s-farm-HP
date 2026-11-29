@@ -106,7 +106,12 @@ function openQuote(o) {
       ["name", "商品名", "text", i.name],
       ["unit", "内容量・規格", "text", i.unit ?? ""],
       ["quantity", "数量", "number", i.quantity],
-      ["unitPrice", "税込単価（円）", "number", i.unitPrice ?? ""],
+      [
+        "unitPrice",
+        "税込単価（円）",
+        "number",
+        i.unitPrice ?? i.suggestedPrice ?? "",
+      ],
     ]) {
       const l = node("label", label),
         input = node("input");

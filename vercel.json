@@ -13,7 +13,7 @@
       ]
     },
     {
-      "source": "/(shop|order|orders-admin).html",
+      "source": "/(shop|order|orders-admin|products-admin).html",
       "headers": [
         {
           "key": "Cache-Control",

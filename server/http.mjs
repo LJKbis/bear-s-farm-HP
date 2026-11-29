@@ -6,7 +6,7 @@ import {
   session,
   validSession,
 } from "./core.mjs";
-import { catalog } from "./catalog.mjs";
+import { publicProducts, listProducts, saveProduct } from "./products.mjs";
 const env = () => ({
   enabled: process.env.COMMERCE_ENABLED === "true",
   paymentsEnabled: process.env.PAYMENTS_ENABLED === "true",
@@ -54,8 +54,8 @@ export async function handle(req, { db, pay = payjp, config = env() } = {}) {
         status: 200,
         headers,
         body: {
-          products: catalog,
-          enabled: config.enabled,
+          products: db ? await publicProducts(db) : [],
+          enabled: Boolean(db) && config.enabled,
           paymentsEnabled: config.paymentsEnabled,
         },
       };
@@ -143,7 +143,10 @@ export async function handle(req, { db, pay = payjp, config = env() } = {}) {
       );
     else {
       if (!admin) throw new HttpError(401, "管理者ログインが必要です。");
-      if (action === "orders" && !mutation) result = await service.list();
+      if (action === "products" && !mutation) result = await listProducts(db);
+      else if (action === "save-product" && mutation)
+        result = await saveProduct(db, b);
+      else if (action === "orders" && !mutation) result = await service.list();
       else if (action === "invoices" && !mutation)
         result = await service.invoices();
       else if (action === "quote" && mutation) result = await service.quote(b);

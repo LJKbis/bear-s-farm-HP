@@ -1,4 +1,4 @@
-import { $, api, node, message } from "./commerce-client.js";
+import { $, api, node, message, yen } from "./commerce-client.js";
 let products = [];
 const form = $("#order-form");
 form.addEventListener("change", () => {
@@ -14,7 +14,7 @@ try {
   for (const p of products) {
     const card = node("article", undefined, "product"),
       img = node("img");
-    img.src = p.image;
+    img.src = p.image || "assets/vegetables-720-v2.webp";
     img.alt = p.name;
     const label = node("label", "希望数量"),
       input = node("input");
@@ -23,9 +23,23 @@ try {
     input.max = 1000;
     input.value = 0;
     input.name = p.id;
+    input.disabled = !p.available;
     input.setAttribute("aria-label", `${p.name}の希望数量`);
     label.append(input);
-    card.append(img, node("h3", p.name), label);
+    card.append(img, node("h3", p.name), node("p", p.status, "muted"));
+    if (p.unit) card.append(node("p", p.unit, "muted"));
+    card.append(
+      node(
+        "p",
+        p.retailPrice === null
+          ? "価格はお見積り"
+          : `一般販売 ${yen(p.retailPrice)}（税込）`,
+      ),
+    );
+    if (p.nextStart && !p.available)
+      card.append(node("p", `${p.nextStart} 出荷開始予定`, "muted"));
+    if(p.wholesaleMinimum > 1) card.append(node("p", `卸の最小注文：${p.wholesaleMinimum}単位`, "muted"));
+    card.append(label);
     $("#products").append(card);
   }
   $("#order-fields").disabled = !data.enabled;

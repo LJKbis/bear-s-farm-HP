@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>商品・出荷設定｜Bear’s Farm</title>
+    <link rel="stylesheet" href="commerce.css" />
+    <link rel="stylesheet" href="products-admin.css" />
+    <script type="module" src="products-admin.js"></script>
+  </head>
+  <body>
+    <header class="shop-header">
+      <a class="wordmark" href="index.html">Bear’s Farm</a>
+      <nav>
+        <a href="products-admin.html" aria-current="page">商品・出荷設定</a
+        ><a href="orders-admin.html">受発注管理</a
+        ><a href="shop.html">ショップを見る</a>
+      </nav>
+    </header>
+    <main class="settings">
+      <p class="eyebrow">FARM SETTINGS</p>
+      <h1>商品と、季節の支度。</h1>
+      <p>いつ届けるか、いくらで届けるか。商品の設定をここにまとめました。</p>
+      <p id="message" role="status" aria-live="polite"></p>
+      <form id="login" class="panel receipt">
+        <label
+          >管理者パスワード<input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required /></label
+        ><button>ログイン</button>
+      </form>
+      <div id="workspace" hidden>
+        <div class="settings-toolbar">
+          <div class="actions">
+            <button id="new-product">商品を追加</button
+            ><button id="reload" class="secondary">再読み込み</button>
+          </div>
+          <button id="logout" class="secondary">ログアウト</button>
+        </div>
+        <div class="settings-grid">
+          <aside class="product-sidebar">
+            <label
+              >商品を探す<input
+                type="search"
+                id="search"
+                placeholder="商品名・カテゴリ" /></label
+            ><label
+              >絞り込み<select id="filter">
+                <option value="all">すべての商品</option>
+                <option value="available">受付できる商品</option>
+                <option value="seasonal">季節ごとに出荷</option>
+                <option value="unpriced">価格が未設定</option>
+                <option value="hidden">非公開</option>
+              </select></label
+            >
+            <p id="count" class="muted"></p>
+            <div id="product-list"></div>
+          </aside>
+          <section>
+            <div id="empty-editor" class="panel">
+              <h2>商品を選んで編集</h2>
+              <p>
+                左の商品一覧から選ぶか、「商品を追加」で新しい商品を登録できます。
+              </p>
+              <p>
+                価格は空欄のまま保存できます。過去の想定価格は登録していません。
+              </p>
+            </div>
+            <form id="editor" class="panel" hidden>
+              <div class="editor-heading">
+                <h2 id="editor-title">商品設定</h2>
+                <label class="checkbox"
+                  ><input
+                    type="checkbox"
+                    name="active"
+                  />ショップに表示する</label
+                >
+              </div>
+              <p id="current-status" class="muted"></p>
+              <fieldset>
+                <legend>基本情報</legend>
+                <div class="form-grid">
+                  <label class="full"
+                    >商品名<input name="name" required maxlength="200" /></label
+                  ><label
+                    >カテゴリ<input
+                      name="category"
+                      maxlength="80"
+                      list="categories"
+                    /><datalist id="categories">
+                      <option>トマト</option>
+                      <option>葉もの</option>
+                      <option>根菜</option>
+                      <option>ハーブ</option>
+                      <option>セット商品</option>
+                    </datalist></label
+                  ><label
+                    >内容量・販売単位<input
+                      name="unit"
+                      maxlength="100"
+                      placeholder="例：1袋 150g / 1箱 2kg" /></label
+                  ><label class="full"
+                    >商品写真<select name="image" id="image-select"></select
+                  ></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>基本の販売価格</legend>
+                <p class="muted">
+                  税込・販売単位あたりの価格です。未定なら空欄にしてください。卸価格は一般向け商品一覧には表示しません。
+                </p>
+                <div class="form-grid">
+                  <label
+                    >一般価格（税込円）<input
+                      name="retailPrice"
+                      type="number"
+                      min="1"
+                      max="10000000"
+                      step="1"
+                      placeholder="未設定" /></label
+                  ><label
+                    >卸価格（税込円）<input
+                      name="wholesalePrice"
+                      type="number"
+                      min="1"
+                      max="10000000"
+                      step="1"
+                      placeholder="未設定" /></label
+                  ><label
+                    >卸の最小注文数量<input
+                      name="wholesaleMinimum"
+                      type="number"
+                      min="1"
+                      max="1000"
+                      step="1"
+                      required
+                      value="1"
+                  /></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>季節と出荷期間</legend>
+                <label
+                  >出荷の設定<select name="scheduleMode" id="schedule-mode">
+                    <option value="inquiry">個別相談（期間未定）</option>
+                    <option value="year_round">通年出荷</option>
+                    <option value="seasonal">季節ごとに設定</option>
+                  </select></label
+                >
+                <p class="muted">
+                  季節出荷では、日本時間の当日が期間内の商品だけ注文希望を受け付けます。開始日と終了日を含みます。
+                </p>
+                <div id="season-settings" hidden>
+                  <div id="periods"></div>
+                  <button type="button" id="add-period" class="secondary">
+                    出荷期間を追加
+                  </button>
+                  <p class="muted">
+                    期間内の価格を空欄にすると基本価格が適用されます。期間は重複できません。年をまたぐ出荷も登録できます。
+                  </p>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>農園内のメモ</legend>
+                <label
+                  >栽培・出荷の注意事項<textarea
+                    name="note"
+                    maxlength="2000"
+                    placeholder="収穫量の目安、梱包時の注意など。ショップには表示されません。"
+                  ></textarea>
+                </label>
+              </fieldset>
+              <div class="save-bar">
+                <span id="dirty-state">未変更</span
+                ><button type="submit" id="save">設定を保存する</button>
+              </div>
+              <p class="muted">
+                保存すると商品一覧と新規の注文希望に反映されます。すでに受け付けた注文・見積りの価格は変更されません。送料は注文の見積りで設定します。
+              </p>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="foot">Bear’s Farm · 商品・出荷設定</footer>
+  </body>
+</html>
